@@ -1,0 +1,8 @@
+{
+  "project": "android-portrait",
+  "viewport": {
+    "width": 412,
+    "height": 839
+  },
+  "drawCallsPerFrame": 224
+}

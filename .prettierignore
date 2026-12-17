@@ -1,0 +1,9 @@
+dist
+dist-server
+coverage
+playwright-report
+test-results
+blob-report
+e2e/.mail
+package-lock.json
+*.md

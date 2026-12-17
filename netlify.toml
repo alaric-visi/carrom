@@ -1,0 +1,12 @@
+# Netlify settings. Security headers are not set here: the build writes them to
+# dist/_headers from config/securityHeaders.ts, so every host gets the same ones.
+# See docs/hosting.md.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # For online play, also set VITE_ONLINE_URL (such as wss://play.example.com/play)
+  # in Site configuration > Environment variables. See docs/online.md.

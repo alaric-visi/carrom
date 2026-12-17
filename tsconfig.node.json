@@ -10,7 +10,16 @@
     "isolatedModules": true,
     "moduleDetection": "force",
     "noEmit": true,
-    "strict": true
+    "strict": true,
+    "types": ["node"],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
   },
-  "include": ["vite.config.ts"]
+  "include": [
+    "vite.config.ts",
+    "vite.server.config.ts",
+    "vitest.benchmark.config.ts",
+    "playwright.config.ts",
+    "config"
+  ]
 }

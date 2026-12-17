@@ -1,0 +1,26 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the break shot > scatters the coins the same way every time 1`] = `
+[
+  "queen -0.0001 -1.8709",
+  "inner-0 1.7955 -1.9030",
+  "inner-1 2.1230 -1.2033",
+  "inner-2 -1.5074 0.4506",
+  "inner-3 -2.0629 -2.1255 pocketed",
+  "inner-4 -0.7828 -0.8086",
+  "inner-5 1.9818 -1.6553",
+  "outer-0 1.3072 0.0444",
+  "outer-1 1.0592 0.6448",
+  "outer-2 2.0270 -0.6042",
+  "outer-3 -1.5817 -1.6512",
+  "outer-4 -1.7479 0.8632",
+  "outer-5 -1.1545 1.9486",
+  "outer-6 -1.1529 -2.0227",
+  "outer-7 -2.1793 -2.0290 pocketed",
+  "outer-8 -0.7741 -2.0411",
+  "outer-9 0.1588 -2.1570",
+  "outer-10 1.5188 -1.2812",
+  "outer-11 2.0141 -2.2119 pocketed",
+  "striker 0.4024 -0.1249",
+]
+`;

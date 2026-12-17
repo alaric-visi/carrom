@@ -1,0 +1,8 @@
+{
+  "project": "android-landscape",
+  "viewport": {
+    "width": 863,
+    "height": 360
+  },
+  "drawCallsPerFrame": 277
+}

@@ -1,0 +1,16 @@
+# Only what the server build needs goes into the image's build stage.
+node_modules
+dist
+dist-server
+coverage
+playwright-report
+test-results
+blob-report
+.git
+.github
+.claude
+.env*
+*.local
+docs
+e2e
+public

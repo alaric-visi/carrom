@@ -1,6 +1,8 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Screens wide enough for the HUD to sit beside the board rather than above and below it. */
+@custom-variant wide (@media (min-aspect-ratio: 3/2));
 
 @theme {
   --color-background: #fbf9f9;
@@ -12,8 +14,10 @@
   --color-secondary: #5d5f5f;
   --color-secondary-fixed: #e2e2e2;
 
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Self-hosted from @fontsource-variable/jetbrains-mono (imported in main.tsx). */
+  --font-mono:
+    'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html,
@@ -24,9 +28,192 @@ body,
   padding: 0;
 }
 
+html {
+  /* No pull-to-refresh or bounce, no grey flash on tap, no callout on long-press. */
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  /* No double-tap zoom; pinch zoom still works outside the board. */
+  touch-action: manipulation;
+}
+
+/*
+ * The room round the table: a warm pool of light fading to the walls. Light UI
+ * is a bright day, dark UI a lamp-lit evening; the 3D scene matches each.
+ */
+.room {
+  background: radial-gradient(ellipse 75% 65% at 50% 45%, #f7eedf 0%, #ebdcc4 55%, #cdb89a 100%);
+}
+
+.dark .room {
+  background: radial-gradient(ellipse 75% 65% at 50% 45%, #3b2c20 0%, #1f1610 55%, #0c0806 100%);
+}
+
+/*
+ * The HUD sits over the full-screen board in a grid: above and below it on tall
+ * screens, beside it on wide ones. The middle cell is left free, and the camera
+ * frames the board inside it (src/app/usePlayArea.ts measures it). The panels
+ * have fixed sizes, so the board never zooms when their text changes.
+ */
+.hud {
+  --hud-menu: 7rem;
+  --hud-status: 9.5rem;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template:
+    'menu' var(--hud-menu)
+    'play' minmax(0, 1fr)
+    'status' var(--hud-status)
+    / minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  pointer-events: none;
+}
+
+@media (min-width: 40rem) {
+  .hud {
+    --hud-menu: 4.5rem;
+    --hud-status: 8.5rem;
+  }
+}
+
+@media (min-aspect-ratio: 3/2) {
+  .hud {
+    --hud-side: clamp(10rem, 24vw, 18rem);
+    grid-template: 'menu play status' minmax(0, 1fr) / var(--hud-side) minmax(0, 1fr) var(
+        --hud-side
+      );
+  }
+}
+
+.hud-menu {
+  grid-area: menu;
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.hud-play {
+  grid-area: play;
+  position: relative;
+}
+
+/*
+ * Left-handed: in wide landscape the status panel (with the striker slider)
+ * swaps to the left; on tall screens the slider moves to the left edge.
+ */
+@media (min-aspect-ratio: 3/2) {
+  [data-hand='left'] .hud {
+    grid-template: 'status play menu' minmax(0, 1fr) / var(--hud-side) minmax(0, 1fr) var(
+        --hud-side
+      );
+  }
+}
+
+.striker-slider {
+  align-self: flex-end;
+}
+
+[data-hand='left'] .striker-slider {
+  align-self: flex-start;
+}
+
+@media (min-aspect-ratio: 3/2) {
+  .striker-slider,
+  [data-hand='left'] .striker-slider {
+    align-self: center;
+  }
+}
+
+/* The keyboard reminder shows only while the board has the keyboard. */
+.key-hint {
+  display: none;
+}
+
+.board:focus-visible ~ .hud .key-hint {
+  display: block;
+}
+
+.board:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -3px;
+}
+
+/* Messages and the turn banner arrive with a short fade, unless motion is reduced. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+.toast {
+  animation: arrive 0.25s ease-out;
+}
+
+.turn-banner {
+  animation: arrive 0.3s ease-out;
+}
+
+/* The Motion setting, or the device's own, asked for less movement. */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.hud-status {
+  grid-area: status;
+  pointer-events: auto;
+  overflow: hidden;
+}
+
 @layer utilities {
   .font-label-mono {
     font-family: var(--font-mono);
     letter-spacing: 0.04em;
   }
+}
+
+/* The striker slider: a striker-sized thumb on a thin line, easy to catch with a thumb. */
+.striker-slider {
+  appearance: none;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-x;
+}
+
+.striker-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: currentColor;
+}
+
+.striker-slider::-moz-range-track {
+  height: 2px;
+  background: currentColor;
+}
+
+.striker-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: calc(1px - 1.375rem);
+  border: 2px solid currentColor;
+  border-radius: 9999px;
+  background: #d4af37;
+}
+
+.striker-slider::-moz-range-thumb {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid currentColor;
+  border-radius: 9999px;
+  background: #d4af37;
+}
+
+.striker-slider:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
